@@ -1,0 +1,90 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Default Deny
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Helpers
+    function isSignedIn() { return request.auth != null; }
+    function isAdmin() { return isSignedIn() && exists(/databases/$(database)/documents/admins/$(request.auth.uid)); }
+    function isValidId(id) { return id is string && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$'); }
+    function incoming() { return request.resource.data; }
+    function existing() { return resource.data; }
+
+    // Validation Blueprints
+    function isValidProduct(data) {
+      return data.keys().hasAll(['name', 'price', 'section', 'updatedAt']) &&
+             data.keys().size() <= 14 &&
+             data.name is string && data.name.size() > 0 && data.name.size() <= 100 &&
+             data.price is number && data.price >= 0 &&
+             data.section is string &&
+             data.updatedAt == request.time &&
+             (data.get('img', '') is string && data.get('img', '').size() <= 1048576) && 
+             (data.get('desc', '') is string && data.get('desc', '').size() <= 2000) &&
+             (data.get('stock', 'in') in ['in', 'low', 'out']) &&
+             (data.get('isNew', false) is bool);
+    }
+
+    function isValidSection(data) {
+      return data.keys().hasAll(['name', 'createdAt']) &&
+             data.keys().size() == 2 &&
+             data.name is string && data.name.size() > 0 &&
+             data.createdAt == request.time;
+    }
+
+    function isValidPayment(data) {
+      return data.keys().hasAll(['type', 'name', 'number', 'createdAt']) &&
+             data.keys().size() == 4 &&
+             data.type is string &&
+             data.name is string &&
+             data.number is string &&
+             data.createdAt == request.time;
+    }
+
+    function isValidContact(data) {
+      return data.keys().hasAll(['name', 'number', 'createdAt']) &&
+             data.keys().size() >= 3 &&
+             data.name is string &&
+             data.number is string &&
+             data.createdAt == request.time;
+    }
+
+    // Collection Rules
+    match /products/{productId} {
+      allow read: if true;
+      allow create: if isAdmin() && isValidProduct(incoming()) && isValidId(productId);
+      allow update: if isAdmin() && isValidProduct(incoming());
+      allow delete: if isAdmin();
+    }
+
+    match /sections/{sectionId} {
+      allow read: if true;
+      allow create: if isAdmin() && isValidSection(incoming()) && isValidId(sectionId);
+      allow delete: if isAdmin();
+    }
+
+    match /payments/{paymentId} {
+      allow read: if true;
+      allow create: if isAdmin() && isValidPayment(incoming()) && isValidId(paymentId);
+      allow delete: if isAdmin();
+    }
+
+    match /contacts/{contactId} {
+      allow read: if true;
+      allow create: if isAdmin() && isValidContact(incoming()) && isValidId(contactId);
+      allow delete: if isAdmin();
+    }
+
+    // Role-based access for admins (Bootstrap)
+    match /admins/{adminId} {
+      allow read: if isSignedIn();
+      // Bootstrap: Allow the user who set up the app (or matching the developer's email) to become admin
+      allow create: if isSignedIn() && request.auth.uid == adminId && 
+                    (request.auth.token.email == 'joabblavion@gmail.com' || !exists(/databases/$(database)/documents/admins/bootstrap_check));
+      
+      allow update, delete: if isAdmin();
+    }
+  }
+}

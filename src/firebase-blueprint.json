@@ -1,0 +1,87 @@
+{
+  "entities": {
+    "Product": {
+      "title": "Product",
+      "description": "A fashion item in the shop",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string" },
+        "section": { "type": "string" },
+        "desc": { "type": "string" },
+        "price": { "type": "number" },
+        "colors": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "name": { "type": "string" },
+              "hex": { "type": "string" }
+            }
+          }
+        },
+        "sizes": {
+          "type": "array",
+          "items": { "type": "string" }
+        },
+        "stock": { "type": "string", "enum": ["in", "out", "low"] },
+        "isNew": { "type": "boolean" },
+        "img": { "type": "string", "description": "Base64 or URL of the product image" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["name", "price", "section"]
+    },
+    "Section": {
+      "title": "Section",
+      "description": "Category of products",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["name"]
+    },
+    "PaymentMethod": {
+      "title": "Payment Method",
+      "description": "M-Pesa or Bank details",
+      "type": "object",
+      "properties": {
+        "type": { "type": "string" },
+        "name": { "type": "string" },
+        "number": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["type", "name", "number"]
+    },
+    "Contact": {
+      "title": "Contact",
+      "description": "WhatsApp contact for orders",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string" },
+        "section": { "type": "string" },
+        "number": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["name", "number"]
+    }
+  },
+  "firestore": {
+    "products": {
+      "schema": "Product",
+      "description": "List of store products"
+    },
+    "sections": {
+      "schema": "Section",
+      "description": "Store categories"
+    },
+    "payments": {
+      "schema": "PaymentMethod",
+      "description": "Payment details displayed at checkout"
+    },
+    "contacts": {
+      "schema": "Contact",
+      "description": "WhatsApp contact numbers"
+    }
+  }
+}

@@ -1,0 +1,65 @@
+@import url('https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Barlow+Condensed:ital,wght@0,300;0,400;0,600;0,700;0,900;1,700&family=Space+Mono:wght@400;700&family=Playfair+Display:ital,wght@0,400;0,700;1,400;1,700&display=swap');
+@import "tailwindcss";
+
+@theme {
+  /* Original Theme (Default) */
+  --color-brand-red: #E8002D;
+  --color-brand-gold: #F5B800;
+  --color-brand-green: #00A550;
+  --color-bg-black: #080808;
+  --color-bg-dark: #111111;
+  --color-card: #1a1a1a;
+  --color-border: #2a2a2a;
+  --color-white-text: #F4F0E8;
+  --color-muted: #888;
+
+  --font-display: "Bebas Neue", cursive;
+  --font-body: "Barlow Condensed", sans-serif;
+  --font-mono: "Space Mono", monospace;
+  --font-serif: "Playfair Display", serif;
+}
+
+@layer base {
+  body {
+    @apply bg-bg-black text-white-text antialiased font-body;
+  }
+  
+  h1, h2, h3, h4 {
+    @apply font-display uppercase tracking-wider leading-none;
+  }
+}
+
+/* Editorial Theme Overrides (Applied when [data-theme='editorial'] is on html) */
+[data-theme='editorial'] {
+  --color-bg-black: #FAF9F6;
+  --color-white-text: #1A1A1A;
+  --color-card: #F2F0EB;
+  --color-border: rgba(26, 26, 26, 0.1);
+  --color-muted: rgba(26, 26, 26, 0.4);
+  --color-bg-dark: #F2F0EB;
+  
+  font-family: inherit;
+}
+
+[data-theme='editorial'] body {
+  @apply bg-[#FAF9F6] text-[#1A1A1A];
+}
+
+@layer utilities {
+  .animate-ticker {
+    animation: ticker 25s linear infinite;
+  }
+
+  @keyframes ticker {
+    from { transform: translateX(0); }
+    to { transform: translateX(-50%); }
+  }
+
+  .admin-input {
+    @apply bg-bg-dark border border-border text-white-text text-sm p-3 w-full outline-none focus:border-brand-gold transition-all rounded-sm;
+  }
+  
+  .product-grid {
+    @apply grid grid-cols-2 md:grid-cols-4 lg:grid-cols-5 gap-px bg-border p-px;
+  }
+}
