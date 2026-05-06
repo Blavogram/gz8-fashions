@@ -202,9 +202,26 @@ export default function App() {
     setWishlist(prev => prev.includes(id) ? prev.filter(i => i !== id) : [...prev, id]);
   };
 
+  const [isLoggingIn, setIsLoggingIn] = useState(false);
   const login = async () => {
+    console.log('Starting login...');
+    setIsLoggingIn(true);
     const provider = new GoogleAuthProvider();
-    await signInWithPopup(auth, provider);
+    try {
+      const result = await signInWithPopup(auth, provider);
+      console.log('Login successful:', result.user.email);
+    } catch (err: any) {
+      console.error('Login failed:', err);
+      if (err.code === 'auth/popup-blocked') {
+        alert('Please allow popups for this website to login.');
+      } else if (err.code === 'auth/unauthorized-domain') {
+        alert('This domain is not authorized in Firebase. Please add your Vercel URL to the "Authorized domains" list in Firebase Console.');
+      } else {
+        alert(`Login failed: ${err.message}`);
+      }
+    } finally {
+      setIsLoggingIn(false);
+    }
   };
 
   return (
@@ -248,7 +265,7 @@ export default function App() {
         </div>
 
         <div className="flex items-center gap-2">
-          {user && !isAdmin && (
+          {user && !isAdmin && user.email === 'joabblavion@gmail.com' && (
             <button 
               onClick={claimAdmin}
               className="hidden md:flex bg-brand-gold text-bg-black text-[9px] font-bold px-3 py-1.5 uppercase tracking-widest rounded-sm hover:scale-105 transition-all shadow-[0_0_15px_rgba(245,184,0,0.3)] animate-pulse"
@@ -277,7 +294,13 @@ export default function App() {
           <div className="h-4 w-px bg-border mx-2" />
 
           {!user ? (
-            <button onClick={login} className="text-[11px] uppercase tracking-widest font-bold text-muted hover:text-white-text">Login</button>
+            <button 
+              onClick={login} 
+              disabled={isLoggingIn}
+              className={`text-[11px] uppercase tracking-widest font-bold px-4 py-2 border border-brand-red text-brand-red rounded-sm hover:bg-brand-red hover:text-white transition-all disabled:opacity-50 disabled:cursor-wait`}
+            >
+              {isLoggingIn ? 'Connecting...' : 'Login'}
+            </button>
           ) : (
             <div className="flex items-center gap-3">
               <span className="text-[10px] font-mono text-brand-gold hidden md:block">{user.email?.split('@')[0]}</span>
