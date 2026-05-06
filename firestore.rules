@@ -80,11 +80,11 @@ service cloud.firestore {
     // Role-based access for admins (Bootstrap)
     match /admins/{adminId} {
       allow read: if isSignedIn();
-      // Bootstrap: Allow the user who set up the app (or matching the developer's email) to become admin
+      // Bootstrap: Allow the owner or the first admin
       allow create: if isSignedIn() && request.auth.uid == adminId && 
-                    (request.auth.token.email == 'joabblavion@gmail.com' || !exists(/databases/$(database)/documents/admins/bootstrap_check));
+                    (request.auth.token.email == 'joabblavion@gmail.com');
       
-      allow update, delete: if isAdmin();
+      allow update, delete: if isAdmin() || (isSignedIn() && request.auth.token.email == 'joabblavion@gmail.com');
     }
   }
 }

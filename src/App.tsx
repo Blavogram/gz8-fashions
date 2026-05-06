@@ -229,24 +229,34 @@ export default function App() {
             >
               Shop
             </button>
-            <button 
-              className={`px-4 py-2 hover:text-white-text transition-all ${activePage === 'wishlist' ? 'text-white-text' : 'text-muted'}`}
-              onClick={() => setActivePage('wishlist')}
-            >
-              Wishlist
-            </button>
-            {isAdmin && (
+            {isAdmin ? (
               <button 
-                className={`px-4 py-2 text-brand-gold hover:text-opacity-80 transition-all ${activePage === 'admin' ? 'underline' : ''}`}
+                className={`px-4 py-2 text-brand-gold bg-brand-gold/10 rounded-sm border border-brand-gold hover:bg-brand-gold/20 transition-all font-display ${activePage === 'admin' ? 'bg-brand-gold/30' : ''}`}
                 onClick={() => setActivePage('admin')}
               >
-                Console
+                Access Console
+              </button>
+            ) : (
+              <button 
+                className={`px-4 py-2 hover:text-white-text transition-all ${activePage === 'wishlist' ? 'text-white-text' : 'text-muted'}`}
+                onClick={() => setActivePage('wishlist')}
+              >
+                Wishlist
               </button>
             )}
           </nav>
         </div>
 
         <div className="flex items-center gap-2">
+          {user && !isAdmin && (
+            <button 
+              onClick={claimAdmin}
+              className="hidden md:flex bg-brand-gold text-bg-black text-[9px] font-bold px-3 py-1.5 uppercase tracking-widest rounded-sm hover:scale-105 transition-all shadow-[0_0_15px_rgba(245,184,0,0.3)] animate-pulse"
+            >
+              Verify Admin
+            </button>
+          )}
+
           <button 
             onClick={() => setTheme(theme === 'dark' ? 'editorial' : 'dark')}
             className="p-2 text-muted hover:text-white-text transition-all mr-2"
@@ -270,14 +280,6 @@ export default function App() {
             <button onClick={login} className="text-[11px] uppercase tracking-widest font-bold text-muted hover:text-white-text">Login</button>
           ) : (
             <div className="flex items-center gap-3">
-              {!isAdmin && (
-                <button 
-                  onClick={claimAdmin}
-                  className="bg-brand-gold text-bg-black text-[9px] font-bold px-2 py-1 uppercase tracking-widest rounded-sm hover:opacity-90 transition-all"
-                >
-                  Claim Admin
-                </button>
-              )}
               <span className="text-[10px] font-mono text-brand-gold hidden md:block">{user.email?.split('@')[0]}</span>
               <button onClick={() => signOut(auth)} className="p-2 text-muted hover:text-brand-red transition-all"><LogOut size={16} /></button>
             </div>
